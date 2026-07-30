@@ -1,0 +1,74 @@
+table.timeline {
+  border: 0;
+  width: auto;
+  margin: 1.75rem 0 2.25rem;
+}
+
+table.timeline tr td,
+table.timeline tr th {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  height: 50px;
+  background: transparent;
+}
+
+table.timeline tr td:nth-child(1),
+table.timeline tr th:nth-child(1) {
+  width: 80px;
+}
+
+table.timeline tr td:nth-child(2),
+table.timeline tr th:nth-child(2) {
+  position: relative;
+  width: 64px;
+  background: repeat-y center
+    url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAB3RJTUUH4wcBBCAY13ls0QAAAAxJREFUCNdjePfuHQAFmALL+FgC6wAAAABJRU5ErkJggg==");
+}
+
+table.timeline tr td:nth-child(2)::after,
+table.timeline tr th:nth-child(2)::after {
+  content: "";
+  background: var(--accent-strong);
+  border-radius: 16px;
+  border: 2px solid var(--surface);
+  width: 16px;
+  height: 16px;
+  display: block;
+  margin: auto;
+  position: relative;
+}
+
+table.timeline tr td:nth-child(3),
+table.timeline tr th:nth-child(3) {
+  padding-left: 20px;
+  color: var(--ink-soft);
+}
+
+table.timeline tr th:nth-child(1) {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+table.timeline tr th:nth-child(2)::after {
+  border-radius: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+table.timeline tr td:nth-child(1) {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+table.timeline tr td:nth-child(2)::before {
+  content: "";
+  display: block;
+  height: 2px;
+  width: 50%;
+  background: var(--line);
+  position: absolute;
+  left: 31px;
+  top: 50%;
+  margin-top: -1px;
+}

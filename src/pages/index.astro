@@ -1,0 +1,350 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import { formatDate, site } from "../utils/site";
+
+const posts = (await getCollection("posts")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout>
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-atmosphere" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="hero-panel">
+        <div class="panel-grid"></div>
+        <pre class="panel-code"><code>{`const work = {
+  focus: ["JavaScript", ".NET", "systems"],
+  shipping: true
+};`}</code></pre>
+      </div>
+    </div>
+    <div class="container hero-copy">
+      <p class="brand-mark">Andrew Stevens</p>
+      <h1>{site.tagline}</h1>
+      <p class="lede">
+        Engineering notes, project write-ups, and practical patterns from shipping software.
+      </p>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="#writing">Read the writing</a>
+        <a class="cta cta-secondary" href="/about/">About Andrew</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="section writing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Writing</h2>
+        <p>{posts.length} posts on tools, platforms, and the details that matter in production.</p>
+      </div>
+      <ul class="post-list">
+        {
+          posts.map((post, index) => (
+            <li style={`--i: ${index}`}>
+              <a href={`/posts/${post.id}/`}>
+                <span class="post-date">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                </span>
+                <span class="post-title">{post.data.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section projects">
+    <div class="container">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <p>Selected work spanning platforms, migrations, and product systems.</p>
+      </div>
+      <ul class="project-list">
+        {
+          projects.map((project) => (
+            <li>
+              <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(92vh, 54rem);
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    isolation: isolate;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero-atmosphere {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(8px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  .orb-a {
+    width: min(48vw, 28rem);
+    height: min(48vw, 28rem);
+    top: 8%;
+    right: 8%;
+    background: radial-gradient(circle, rgba(240, 196, 0, 0.45), transparent 68%);
+  }
+
+  .orb-b {
+    width: min(36vw, 20rem);
+    height: min(36vw, 20rem);
+    left: 6%;
+    bottom: 18%;
+    background: radial-gradient(circle, rgba(230, 184, 0, 0.28), transparent 70%);
+    animation-delay: -6s;
+  }
+
+  .hero-panel {
+    position: absolute;
+    inset: auto 4% 12% auto;
+    width: min(42vw, 26rem);
+    aspect-ratio: 5 / 4;
+    border: 1px solid color-mix(in srgb, var(--line) 55%, var(--accent));
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--surface) 80%, transparent), color-mix(in srgb, var(--accent-soft) 70%, var(--surface)));
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    animation: rise 1s var(--ease) 0.15s both;
+  }
+
+  .panel-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201, 154, 0, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201, 154, 0, 0.14) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.9;
+  }
+
+  .panel-code {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 92%, white);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .hero-copy {
+    padding: clamp(5rem, 14vh, 8rem) 0 clamp(3.5rem, 8vh, 5rem);
+    max-width: 44rem;
+    margin-left: max(calc((100% - var(--max)) / 2), 1.25rem);
+    margin-right: auto;
+    width: min(100% - 2.5rem, 44rem);
+  }
+
+  .brand-mark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 8vw, 5.4rem);
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    margin: 0 0 1.1rem;
+    color: var(--ink);
+    animation: rise 0.8s var(--ease) both;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(1.45rem, 3.2vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.9rem;
+    color: var(--ink-soft);
+    animation: rise 0.8s var(--ease) 0.08s both;
+  }
+
+  .lede {
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    color: var(--muted);
+    max-width: 34rem;
+    margin: 0 0 1.75rem;
+    animation: rise 0.8s var(--ease) 0.14s both;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    animation: rise 0.8s var(--ease) 0.2s both;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+
+  .cta-primary {
+    background: var(--accent-strong);
+    color: var(--accent-ink);
+  }
+
+  .cta-primary:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .cta-secondary {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section {
+    padding: 4.5rem 0 1rem;
+  }
+
+  .section-head {
+    margin-bottom: 1.75rem;
+    max-width: 40rem;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.8rem, 3vw, 2.35rem);
+    margin: 0 0 0.55rem;
+  }
+
+  .section-head p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .post-list li {
+    border-bottom: 1px solid var(--line);
+    animation: rise 0.6s var(--ease) both;
+    animation-delay: calc(0.05s * var(--i));
+  }
+
+  .post-list a {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding: 1.15rem 0.2rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-list a:hover .post-title {
+    color: var(--accent-hover);
+  }
+
+  .post-date {
+    color: var(--muted);
+    font-size: 0.95rem;
+    padding-top: 0.2rem;
+  }
+
+  .post-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: color 0.2s var(--ease);
+  }
+
+  .project-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .project-list a {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent-soft);
+  }
+
+  .project-list a:hover {
+    color: var(--accent-hover);
+    border-color: var(--accent-strong);
+  }
+
+  @media (max-width: 900px) {
+    .hero-panel {
+      width: min(70vw, 22rem);
+      inset: auto 5% 55% auto;
+      opacity: 0.85;
+    }
+
+    .hero {
+      min-height: auto;
+    }
+
+    .hero-copy {
+      padding-top: clamp(7rem, 22vh, 12rem);
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-panel {
+      display: none;
+    }
+
+    .post-list a {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .brand-mark {
+      font-size: clamp(2.5rem, 14vw, 3.6rem);
+    }
+  }
+</style>
