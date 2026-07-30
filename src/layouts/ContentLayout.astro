@@ -1,0 +1,109 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { formatDate, readingTime } from "../utils/site";
+import "../styles/timeline.css";
+
+interface Props {
+  title: string;
+  date?: Date;
+  description?: string;
+  showMeta?: boolean;
+  body?: string;
+}
+
+const { title, date, description, showMeta = false, body = "" } = Astro.props;
+const minutes = body ? readingTime(body) : 0;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="content-page">
+    <header class="content-header prose-wrap">
+      <p class="eyebrow">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>{showMeta ? "Writing" : "Page"}</span>
+      </p>
+      <h1>{title}</h1>
+      {
+        showMeta && date && (
+          <p class="meta">
+            <time datetime={date.toISOString()}>{formatDate(date)}</time>
+            {minutes > 0 && <span>· {minutes} min read</span>}
+          </p>
+        )
+      }
+      <div class="header-rule" aria-hidden="true"></div>
+    </header>
+    <div class="prose prose-wrap">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .content-page {
+    padding: 2.5rem 0 4rem;
+  }
+
+  .content-header {
+    margin-bottom: 2rem;
+    animation: rise 0.7s var(--ease) both;
+  }
+
+  .eyebrow {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+  }
+
+  .eyebrow a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .eyebrow a:hover {
+    color: var(--accent-hover);
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    margin: 0 0 0.85rem;
+  }
+
+  .meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .header-rule {
+    margin-top: 1.4rem;
+    height: 3px;
+    width: min(12rem, 40%);
+    background: var(--accent-strong);
+    transform-origin: left;
+    animation: draw-line 0.8s var(--ease) 0.2s both;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    margin-top: 2rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25rem;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.35rem;
+  }
+
+  .prose :global(a) {
+    font-weight: 600;
+  }
+</style>

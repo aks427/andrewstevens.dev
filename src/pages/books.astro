@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Books" description="Recently read books from Andrew Stevens.">
+  <section class="books-page prose-wrap">
+    <header>
+      <h1>Recently Read</h1>
+      <p>A rotating shelf from Goodreads.</p>
+    </header>
+    <div class="books" id="books-root">
+      <div id="gr_grid_widget_read"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const numberOfBooks = 18;
+  const widgetReadId = "read";
+  const script = document.createElement("script");
+  script.type = "text/javascript";
+  script.src = `https://www.goodreads.com/review/grid_widget/9868029?cover_size=medium&hide_link=true&hide_title=true&num_books=${numberOfBooks}&order=d&shelf=read&sort=date_read&widget_id=${widgetReadId}`;
+  document.body.appendChild(script);
+</script>
+
+<style>
+  .books-page {
+    padding: 2.75rem 0 4rem;
+  }
+
+  header {
+    margin-bottom: 1.75rem;
+    animation: rise 0.7s var(--ease) both;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    margin: 0 0 0.5rem;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .books :global(.gr_grid_container) {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .books :global(.gr_grid_book_container) {
+    width: 98px;
+    height: 160px;
+    padding: 0 4px;
+  }
+</style>

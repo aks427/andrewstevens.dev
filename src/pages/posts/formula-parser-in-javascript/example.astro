@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import FormulaExample from "../../../components/formula/FormulaExample.jsx";
+---
+
+<BaseLayout title="Parser Example" description="Interactive formula parser example.">
+  <section class="example-page prose-wrap">
+    <header>
+      <p class="eyebrow">
+        <a href="/posts/formula-parser-in-javascript/">Formula parser post</a>
+        <span aria-hidden="true">/</span>
+        <span>Live example</span>
+      </p>
+      <h1>Parser Example</h1>
+    </header>
+    <FormulaExample client:load />
+  </section>
+</BaseLayout>
+
+<style>
+  .example-page {
+    padding: 2.5rem 0 4rem;
+  }
+
+  header {
+    margin-bottom: 1.5rem;
+    animation: rise 0.7s var(--ease) both;
+  }
+
+  .eyebrow {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 0.85rem;
+  }
+
+  .eyebrow a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .eyebrow a:hover {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+  }
+</style>
