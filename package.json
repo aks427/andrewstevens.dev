@@ -1,48 +1,37 @@
 {
   "name": "andrewstevens.dev",
   "description": "Personal website for Andrew Stevens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homepage": "https://andrewstevens.dev",
   "license": "MIT",
+  "type": "module",
   "scripts": {
-    "lint": "./node_modules/.bin/eslint --ext .js,.jsx --ignore-pattern public .",
-    "build": "gatsby build",
-    "develop": "gatsby develop",
-    "start": "npm run develop",
-    "serve": "gatsby serve",
-    "deploy": "gatsby build && gh-pages -d public"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "eslint \"src/**/*.{js,jsx,mjs}\" --ignore-pattern dist"
   },
   "dependencies": {
-    "@emotion/core": "^10.0.10",
-    "gatsby": "^2.29.3",
-    "gatsby-plugin-emotion": "^4.0.6",
-    "gatsby-plugin-google-analytics": "^2.1.1",
-    "gatsby-plugin-react-helmet": "^3.0.12",
-    "gatsby-plugin-sass": "^3.2.0",
-    "gatsby-plugin-typography": "^2.2.13",
-    "gatsby-remark-external-links": "0.0.4",
-    "gatsby-remark-prismjs": "^3.2.9",
-    "gatsby-remark-smartypants": "^2.1.0",
-    "gatsby-source-filesystem": "^2.0.33",
-    "gatsby-transformer-remark": "^2.3.12",
-    "sass": "^1.89.0",
-    "prismjs": "^1.16.0",
-    "react": "^16.8.2",
-    "react-dom": "^16.8.2",
-    "react-helmet": "^5.2.1",
-    "react-icons": "^3.7.0",
-    "react-typography": "^0.16.19",
-    "typography": "^0.16.19",
-    "typography-theme-funston": "^0.16.19"
+    "@astrojs/react": "^4.3.0",
+    "astro": "^5.12.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-icons": "^5.5.0",
+    "rehype-external-links": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "eslint": "^9.30.1",
+    "eslint-plugin-react": "^7.37.5",
+    "sass": "^1.89.2"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/aks427/andrewstevens.dev"
   },
-  "devDependencies": {
-    "eslint": "^5.16.0",
-    "eslint-plugin-react": "^7.12.4",
-    "gh-pages": "^2.0.1",
-    "prettier": "^1.17.0"
+  "engines": {
+    "node": ">=20"
   }
 }

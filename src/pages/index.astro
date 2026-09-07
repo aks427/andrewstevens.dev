@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { excerpt, formatDate } from '../utils/site';
+
+const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Layout>
+  <div>
+    <h3>Blog</h3>
+    <h4>{posts.length} Posts</h4>
+    {
+      posts.map((post) => (
+        <div>
+          <a class="post-link" href={`/posts/${post.id}/`}>
+            <h3 class="post-title">
+              {post.data.title} <span class="post-date">— {formatDate(post.data.date)}</span>
+            </h3>
+            <p>{excerpt(post.body ?? '')}</p>
+          </a>
+        </div>
+      ))
+    }
+  </div>
+</Layout>
+
+<style>
+  .post-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-title {
+    margin-bottom: 0.35rem;
+  }
+
+  .post-date {
+    color: #bbb;
+  }
+</style>

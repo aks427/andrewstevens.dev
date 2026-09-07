@@ -1,21 +1,14 @@
-html {
+html,
+body {
+  background: #fff;
 }
-
-/* code {
-  background: hsla(0, 0%, 0%, 0.04);
-  border-radius: 3px;
-}
-
-pre code {
-  overflow: auto;
-  padding: 1rem;
-  font-size: 0.85rem;
-  line-height: 1.42;
-} */
 
 .social-links {
+  display: flex;
+
   a {
     margin-right: 12px;
+    text-decoration: none;
 
     svg {
       color: #aaa;
@@ -27,5 +20,12 @@ pre code {
   }
 }
 
-@import url('prism.css');
-@import url('timeline.scss');
+pre.astro-code {
+  background-color: #fdf6e3;
+  border-radius: 0.3em;
+  margin: 0.5em 0;
+  padding: 1em;
+  overflow: auto;
+}
+
+@import './timeline.scss';

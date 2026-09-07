@@ -1,0 +1,44 @@
+import React, { useState } from 'react';
+import { FormulaEditor } from './FormulaEditor';
+import { EvaluateTokens, GetReferencesFromTokens } from './Evaluator';
+import { useForm } from './useForm';
+import './Example.scss';
+
+export default function FormulaExample() {
+  const [formula, setFormula] = useState(`"Hello " & [First Name] & "! " & Round(1.2 + [Some Number])`);
+  const [errors, setErrors] = useState([]);
+  const [tokens, setTokens] = useState([]);
+  const [inputValues, setInputValue] = useForm({
+    'First Name': 'Andrew',
+    'Some Number': 3,
+  });
+
+  const references = GetReferencesFromTokens(tokens);
+  const result = EvaluateTokens(tokens, inputValues);
+
+  return (
+    <div className="formula-example">
+      <p>
+        This is an example for the <a href="/posts/formula-parser-in-javascript">Write a simple formula parser in JavaScript</a> post.
+      </p>
+      <p>This shows the editor, validator and evaluator all working together.</p>
+
+      <h3>Editor</h3>
+      <FormulaEditor value={formula} onChange={setFormula} onErrorsChanged={setErrors} onTokensChanged={setTokens} />
+      {errors.map((error, i) => (
+        <div key={i} className="error">
+          {error.error}
+        </div>
+      ))}
+      {references.length > 0 ? <h3>References</h3> : null}
+      {references.map((x) => (
+        <div key={x} className="input-value">
+          <div>{x}</div>
+          <input value={inputValues[x] || ''} onChange={(e) => setInputValue(x, e.target.value)} />
+        </div>
+      ))}
+      <h3>Result</h3>
+      <div className="result">{result}</div>
+    </div>
+  );
+}

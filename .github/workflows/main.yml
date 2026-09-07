@@ -4,30 +4,42 @@ on:
   push:
     branches:
       - master
+      - cursor/gatsby-to-astro-faithful
   pull_request:
     branches:
       - master
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
-      - name: Checkout 🛎️
-        uses: actions/checkout@v3
-      
-      - name: Install and Build 🔧
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and Build
         run: |
-          npm install
+          npm ci
           npm run lint
           npm run build
-          
-      - name: Deploy 🚀
-        uses: JamesIves/github-pages-deploy-action@4.1.4
+
+      - name: Deploy
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
-          folder: public
+          folder: dist
+          clean: true
         if: github.event_name == 'push'

@@ -3,7 +3,7 @@ title: 'About'
 date: '2019-05-28'
 ---
 
-This website is built using Gatsby and React, hosted on [GitHub](https://github.com/aks427/andrewstevens.dev) using GitHub Pages, and built and deployed using GitHub Actions.
+This website is built using Astro, hosted on [GitHub](https://github.com/aks427/andrewstevens.dev) using GitHub Pages, and built and deployed using GitHub Actions.
 
 ```csharp
 public class About
@@ -425,5 +425,15 @@ Here is a timeline of my work history and when I first used different technologi
     <td>July</td>
     <td></td>
     <td>Flutter</td>
+  </tr>
+  <tr>
+    <th>2026</th>
+    <th></th>
+    <th></th>
+  </tr>
+  <tr>
+    <td>January</td>
+    <td></td>
+    <td>Kotlin Multiplatform and Compose Multiplatform</td>
   </tr>
 </table>
