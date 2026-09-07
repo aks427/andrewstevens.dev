@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en" data-astro-cid-sckkx6r4> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><meta property="og:logo" content="/android-chrome-512x512.png"><link rel="manifest" href="/site.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css?family=Patua+One|Cabin+Condensed:400,700" rel="stylesheet"><title>Azure DevOps Templates | Andrew Stevens</title><style>.post h2{margin-bottom:.2em}.post .posted-date{font-size:.8em}.post .time-to-read{font-size:.8em;margin-bottom:1em}
+</style>
+<link rel="stylesheet" href="/_astro/_slug_.BA20-eNh.css"></head> <body data-astro-cid-sckkx6r4> <div data-astro-cid-sckkx6r4> <div class="site-header" data-astro-cid-sckkx6r4> <a class="brand" href="/" data-astro-cid-sckkx6r4>Andrew Stevens | Dev Site</a> <a href="/about/" data-astro-cid-sckkx6r4>About</a> </div> <div class="site-content" data-astro-cid-sckkx6r4>  <div class="post"> <h2>Azure DevOps Templates</h2> <div class="posted-date">28 December, 2019</div> <div class="time-to-read">3 minute read</div> <p>I recently migrated a CI/CD pipeline from TeamCity and Octopus Deploy to Azure DevOps (AzDo) . We have a mostly micro-services architecture where almost all of the services were in one GitHub repository. I say “mostly” because we’re near the finish line of using the <a href="https://docs.microsoft.com/en-us/azure/architecture/patterns/strangler" rel="nofollow" target="_blank">strangler pattern</a> to gradually migrate away from the previous monolithic architecture.</p>
+<p>My goals were:</p>
+<ul>
+<li>Each service has its own GitHub repository</li>
+<li>Every pull request is validated before merging to the master branch. For us this means:
+<ul>
+<li>It builds</li>
+<li>All tests pass</li>
+<li>PR title contains related JIRA issue key for tracking</li>
+</ul>
+</li>
+<li>All changes in master and release branches are automatically built and deployed</li>
+<li>Minimal configuration needed for each service</li>
+</ul>
+<p>I started out simply by adding an azure-pipelines.yml file that looked like this to each repository:</p>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">name</span><span style="color:#657B83">: </span><span style="color:#2AA198">1.0$(Rev:.r)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">trigger</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#2AA198">master</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#2AA198">release-*</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">steps</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"Restore nugets"</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      command</span><span style="color:#657B83">: </span><span style="color:#2AA198">restore</span></span>
+<span class="line"><span style="color:#268BD2">      projects</span><span style="color:#657B83">: </span><span style="color:#2AA198">"**/*.csproj"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"Run tests"</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      command</span><span style="color:#657B83">: </span><span style="color:#2AA198">"test"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">    condition</span><span style="color:#657B83">: </span><span style="color:#2AA198">and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"dotnet publish"</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      command</span><span style="color:#657B83">: </span><span style="color:#2AA198">publish</span></span>
+<span class="line"><span style="color:#268BD2">      publishWebProjects</span><span style="color:#657B83">: </span><span style="color:#B58900">false</span></span>
+<span class="line"><span style="color:#268BD2">      projects</span><span style="color:#657B83">: </span><span style="color:#2AA198">"**/*.csproj"</span></span>
+<span class="line"><span style="color:#268BD2">      arguments</span><span style="color:#657B83">: </span><span style="color:#2AA198">"--configuration Release --output $(Build.ArtifactStagingDirectory)"</span></span>
+<span class="line"><span style="color:#268BD2">      zipAfterPublish</span><span style="color:#657B83">: </span><span style="color:#B58900">true</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">PublishBuildArtifacts@1</span></span>
+<span class="line"><span style="color:#268BD2">    condition</span><span style="color:#657B83">: </span><span style="color:#2AA198">and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))</span></span></code></pre>
+<p>This worked, but it didn’t validate the PR name, and it is also is a lot of code duplication. The solution I chose for this was to use shared AzDo template yaml files.</p>
+<p>Steps from a template can be included like this:</p>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">steps</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">template</span><span style="color:#657B83">: </span><span style="color:#2AA198">build.yml</span></span></code></pre>
+<p>Since we have moved every service to its own repository, I created a separate repository named <code>devops-templates</code>. Templates from another repository can be referenced by adding this above where the template is referenced:</p>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">resources</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">  repositories</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">    - </span><span style="color:#268BD2">repository</span><span style="color:#657B83">: </span><span style="color:#2AA198">templates</span></span>
+<span class="line"><span style="color:#268BD2">      type</span><span style="color:#657B83">: </span><span style="color:#2AA198">github</span></span>
+<span class="line"><span style="color:#268BD2">      name</span><span style="color:#657B83">: </span><span style="color:#2AA198">yourOrgName/devops-templates</span></span>
+<span class="line"><span style="color:#268BD2">      endpoint</span><span style="color:#657B83">: </span><span style="color:#2AA198">YourGitHubServiceConnection</span></span></code></pre>
+<p>We will also need to adjust where we use the template to include <code>@templates</code> after the template filename.</p>
+<p>The azure-pipelines.yml file now looks like the code below. <code>GithubToken</code> is a secure AzDo variable that contains a <a href="https://help.github.com/en/github/authenticating-to-github/creating-a-personal-access-token-for-the-command-line" rel="nofollow" target="_blank">GitHub personal access token</a>.</p>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">name</span><span style="color:#657B83">: </span><span style="color:#2AA198">1.0$(Rev:.r)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">resources</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">  repositories</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">    - </span><span style="color:#268BD2">repository</span><span style="color:#657B83">: </span><span style="color:#2AA198">templates</span></span>
+<span class="line"><span style="color:#268BD2">      type</span><span style="color:#657B83">: </span><span style="color:#2AA198">github</span></span>
+<span class="line"><span style="color:#268BD2">      name</span><span style="color:#657B83">: </span><span style="color:#2AA198">yourOrgName/devops-templates</span></span>
+<span class="line"><span style="color:#268BD2">      endpoint</span><span style="color:#657B83">: </span><span style="color:#2AA198">YourGitHubServiceConnection</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">trigger</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#2AA198">master</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#2AA198">release-*</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">steps</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">template</span><span style="color:#657B83">: </span><span style="color:#2AA198">build.yml@templates</span></span>
+<span class="line"><span style="color:#268BD2">    parameters</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      GithubToken</span><span style="color:#657B83">: </span><span style="color:#2AA198">"$(GithubToken)"</span></span></code></pre>
+<p>The <code>build.yml</code> file in the <code>devops-templates</code> repository looks like this:</p>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">parameters</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">  GithubToken</span><span style="color:#657B83">: </span><span style="color:#2AA198">""</span></span>
+<span class="line"><span style="color:#268BD2">  runTests</span><span style="color:#657B83">: </span><span style="color:#B58900">true</span></span>
+<span class="line"><span style="color:#268BD2">  workingDirectory</span><span style="color:#657B83">: </span><span style="color:#2AA198">""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">steps</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">template</span><span style="color:#657B83">: </span><span style="color:#2AA198">pr-validation.yml</span></span>
+<span class="line"><span style="color:#268BD2">    parameters</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      GithubToken</span><span style="color:#657B83">: </span><span style="color:#2AA198">"${{ parameters.GithubToken }}"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"Restore nugets"</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      command</span><span style="color:#657B83">: </span><span style="color:#2AA198">"restore"</span></span>
+<span class="line"><span style="color:#268BD2">      projects</span><span style="color:#657B83">: </span><span style="color:#2AA198">"**/*.csproj"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">${{ if eq(parameters.runTests, true) }}</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">      - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">        displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"Run tests"</span></span>
+<span class="line"><span style="color:#268BD2">        inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">          command</span><span style="color:#657B83">: </span><span style="color:#2AA198">"test"</span></span>
+<span class="line"><span style="color:#268BD2">          workingDirectory</span><span style="color:#657B83">: </span><span style="color:#2AA198">"${{ parameters.workingDirectory }}"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">DotNetCoreCLI@2</span></span>
+<span class="line"><span style="color:#268BD2">    condition</span><span style="color:#657B83">: </span><span style="color:#2AA198">and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"dotnet publish"</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      command</span><span style="color:#657B83">: </span><span style="color:#2AA198">publish</span></span>
+<span class="line"><span style="color:#268BD2">      publishWebProjects</span><span style="color:#657B83">: </span><span style="color:#B58900">false</span></span>
+<span class="line"><span style="color:#268BD2">      projects</span><span style="color:#657B83">: </span><span style="color:#2AA198">"**/*.csproj"</span></span>
+<span class="line"><span style="color:#268BD2">      arguments</span><span style="color:#657B83">: </span><span style="color:#2AA198">"--configuration Release --output $(Build.ArtifactStagingDirectory)"</span></span>
+<span class="line"><span style="color:#268BD2">      zipAfterPublish</span><span style="color:#657B83">: </span><span style="color:#B58900">true</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">PublishBuildArtifacts@1</span></span>
+<span class="line"><span style="color:#268BD2">    condition</span><span style="color:#657B83">: </span><span style="color:#2AA198">and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))</span></span></code></pre>
+<p>There is another template named <code>pr-validation.yml</code> that handles our PR title checks.</p>
+<p>Line 78 has the regex for matching on the PR title. In this example it would match on any of the following text.</p>
+<ul>
+<li>AB-123456</li>
+<li>CD-134</li>
+<li>[skip-jira]</li>
+</ul>
+<pre class="astro-code solarized-light" style="background-color:#FDF6E3;color:#657B83; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#268BD2">parameters</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">  GithubToken</span><span style="color:#657B83">: </span><span style="color:#2AA198">""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#268BD2">steps</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#657B83">  - </span><span style="color:#268BD2">task</span><span style="color:#657B83">: </span><span style="color:#2AA198">PowerShell@2</span></span>
+<span class="line"><span style="color:#268BD2">    inputs</span><span style="color:#657B83">:</span></span>
+<span class="line"><span style="color:#268BD2">      targetType</span><span style="color:#657B83">: </span><span style="color:#2AA198">"inline"</span></span>
+<span class="line"><span style="color:#268BD2">      script</span><span style="color:#657B83">: </span><span style="color:#859900">|</span></span>
+<span class="line"><span style="color:#2AA198">        function Process-Failure {</span></span>
+<span class="line"><span style="color:#2AA198">            param(</span></span>
+<span class="line"><span style="color:#2AA198">                [PSCustomObject]</span></span>
+<span class="line"><span style="color:#2AA198">                $Data,</span></span>
+<span class="line"><span style="color:#2AA198">                [System.Text.RegularExpressions.MatchCollection]   </span></span>
+<span class="line"><span style="color:#2AA198">                $RegexMatches</span></span>
+<span class="line"><span style="color:#2AA198">            )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            $reason = "No JIRA issue detected."</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Host $reason</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "JIRA issue must be in title for pull request."</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "##vso[task.logissue type=error;]$reason"</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "##vso[task.complete result=Failed;]"</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Error "FAILED FOR LACK OF JIRA ISSUE."</span></span>
+<span class="line"><span style="color:#2AA198">            Exit 1</span></span>
+<span class="line"><span style="color:#2AA198">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        function Process-Success {</span></span>
+<span class="line"><span style="color:#2AA198">            param(</span></span>
+<span class="line"><span style="color:#2AA198">                [PSCustomObject]</span></span>
+<span class="line"><span style="color:#2AA198">                $Data,</span></span>
+<span class="line"><span style="color:#2AA198">                [System.Text.RegularExpressions.MatchCollection]   </span></span>
+<span class="line"><span style="color:#2AA198">                $RegexMatches</span></span>
+<span class="line"><span style="color:#2AA198">            )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "Jira issues detected!"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            foreach ($match in $RegexMatches) {</span></span>
+<span class="line"><span style="color:#2AA198">                Write-Host $match.Value</span></span>
+<span class="line"><span style="color:#2AA198">            }</span></span>
+<span class="line"><span style="color:#2AA198">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        function Get-GitPullRequest {</span></span>
+<span class="line"><span style="color:#2AA198">            param($PullRequest, $GithubToken)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            $auth = "Bearer $GithubToken"</span></span>
+<span class="line"><span style="color:#2AA198">            $headers = @{</span></span>
+<span class="line"><span style="color:#2AA198">                'Authorization' = $auth</span></span>
+<span class="line"><span style="color:#2AA198">            }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            $repoUri = "$(System.PullRequest.SourceRepositoryURI)"</span></span>
+<span class="line"><span style="color:#2AA198">            $repoUri = $repoUri.replace(".git", "")</span></span>
+<span class="line"><span style="color:#2AA198">            $gitOrg = $repoUri.split("/")[-2]</span></span>
+<span class="line"><span style="color:#2AA198">            $gitRepo = $repoUri.split("/")[-1]</span></span>
+<span class="line"><span style="color:#2AA198">            $gitBaseUrl = "https://api.github.com/repos/" + $gitOrg + "/" + $gitRepo</span></span>
+<span class="line"><span style="color:#2AA198">            $pullRequestPath = "/pulls/"</span></span>
+<span class="line"><span style="color:#2AA198">            $url = $gitBaseUrl + $pullRequestPath + $PullRequest</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "Attempting to get $PulRequest from $url"</span></span>
+<span class="line"><span style="color:#2AA198">            try {</span></span>
+<span class="line"><span style="color:#2AA198">                $pullRequestData = Invoke-RestMethod -Uri $url -Headers $headers</span></span>
+<span class="line"><span style="color:#2AA198">                Write-Host "Data successfully retrieved"</span></span>
+<span class="line"><span style="color:#2AA198">            } catch {</span></span>
+<span class="line"><span style="color:#2AA198">                $desc = $_.Exception.Response.StatusDescription</span></span>
+<span class="line"><span style="color:#2AA198">                $msg = "Error in web request - $desc"</span></span>
+<span class="line"><span style="color:#2AA198">                Write-Host "##vso[task.logissue type=error;]$msg"</span></span>
+<span class="line"><span style="color:#2AA198">                Write-Error $msg</span></span>
+<span class="line"><span style="color:#2AA198">                Write-Host "##vso[task.complete result=Failed;]"</span></span>
+<span class="line"><span style="color:#2AA198">                Exit 1</span></span>
+<span class="line"><span style="color:#2AA198">            }</span></span>
+<span class="line"><span style="color:#2AA198">            return $pullRequestData</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        function Process-PullRequestData {</span></span>
+<span class="line"><span style="color:#2AA198">            param($PullRequestData)</span></span>
+<span class="line"><span style="color:#2AA198">            </span></span>
+<span class="line"><span style="color:#2AA198">            $msg = $PullRequestData.title</span></span>
+<span class="line"><span style="color:#2AA198">            Write-Host "Parsing pull request title: $msg"</span></span>
+<span class="line"><span style="color:#2AA198">            $issueRegex = [regex] "((AB|CD)-\d{3,6})|(\[skip\-jira\])"</span></span>
+<span class="line"><span style="color:#2AA198">            $matches = $issueRegex.Matches($msg)</span></span>
+<span class="line"><span style="color:#2AA198">            If ($matches.Count -eq 0) {Process-Failure -Data $PullRequestData -RegexMatches $matches }</span></span>
+<span class="line"><span style="color:#2AA198">            ElseIF ($matches.Count -gt 0) {Process-Success -Data $PullRequestData -RegexMatches $matches}</span></span>
+<span class="line"><span style="color:#2AA198">        }</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        function Parse-PullRequestForJiraTicket {</span></span>
+<span class="line"><span style="color:#2AA198">             param(</span></span>
+<span class="line"><span style="color:#2AA198">                [string]</span></span>
+<span class="line"><span style="color:#2AA198">                $PullRequest,</span></span>
+<span class="line"><span style="color:#2AA198">                [string]</span></span>
+<span class="line"><span style="color:#2AA198">                $GithubToken</span></span>
+<span class="line"><span style="color:#2AA198">            )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">            $pullRequestData = Get-GitPullRequest -GithubToken $GithubToken -PullRequest $PullRequest</span></span>
+<span class="line"><span style="color:#2AA198">            Process-PullRequestData -PullRequestData $pullRequestData</span></span>
+<span class="line"><span style="color:#2AA198">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#2AA198">        Parse-PullRequestForJiraTicket -PullRequest $(System.PullRequest.PullRequestNumber) -GithubToken ${{ parameters.GithubToken }}</span></span>
+<span class="line"><span style="color:#268BD2">    displayName</span><span style="color:#657B83">: </span><span style="color:#2AA198">"Check for JIRA issue in PR title"</span></span>
+<span class="line"><span style="color:#268BD2">    condition</span><span style="color:#657B83">: </span><span style="color:#2AA198">and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))</span></span></code></pre>
+<p>With AzDo templates it makes it very simple to configure new services, but more importantly, it makes maintenance much easier.</p>
+<h3>Resources</h3>
+<ul>
+<li><a href="https://docs.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops" rel="nofollow" target="_blank">https://docs.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops</a></li>
+<li><a href="https://confluence.atlassian.com/adminjiracloud/connect-jira-cloud-to-github-814188429.html" rel="nofollow" target="_blank">https://confluence.atlassian.com/adminjiracloud/connect-jira-cloud-to-github-814188429.html</a></li>
+</ul> </div>  </div> <div class="site-footer" data-astro-cid-sckkx6r4> <div class="social-links" data-astro-cid-sckkx6r4> <a href="https://github.com/aks427" target="_blank" title="GitHub" data-astro-cid-sckkx6r4><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" data-astro-cid-sckkx6r4="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"></path></svg></a> <a href="https://twitter.com/aks427" target="_blank" title="Twitter" data-astro-cid-sckkx6r4><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" data-astro-cid-sckkx6r4="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"></path></svg></a> <a href="https://stackoverflow.com/users/505108/andrew-stevens" target="_blank" title="Stack Overflow" data-astro-cid-sckkx6r4><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 384 512" data-astro-cid-sckkx6r4="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M290.7 311L95 269.7 86.8 309l195.7 41zm51-87L188.2 95.7l-25.5 30.8 153.5 128.3zm-31.2 39.7L129.2 179l-16.7 36.5L293.7 300zM262 32l-32 24 119.3 160.3 32-24zm20.5 328h-200v39.7h200zm39.7 80H42.7V320h-40v160h359.5V320h-40z"></path></svg></a> <a href="https://www.linkedin.com/in/aks427/" target="_blank" title="LinkedIn" data-astro-cid-sckkx6r4><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" data-astro-cid-sckkx6r4="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"></path></svg></a> </div> <div class="websites" data-astro-cid-sckkx6r4> <div class="websites-label" data-astro-cid-sckkx6r4>Websites</div> <div data-astro-cid-sckkx6r4> <a class="website-primary" href="https://andrewstevens.me" data-astro-cid-sckkx6r4>andrewstevens.me</a> </div> <div data-astro-cid-sckkx6r4> <a href="https://andrewstevens.dev" data-astro-cid-sckkx6r4>andrewstevens.dev</a> </div> <div data-astro-cid-sckkx6r4> <a href="https://andrewstevens.photos" data-astro-cid-sckkx6r4>andrewstevens.photos</a> </div> </div> </div> </div> </body></html>
