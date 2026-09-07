@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - cursor/gatsby-to-astro-faithful
   pull_request:
     branches:
       - master
