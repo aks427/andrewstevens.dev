@@ -3,7 +3,7 @@ title: 'My Thoughts on Mobile Cross-Platform Going Into 2027'
 date: '2026-12-21'
 ---
 
-I've been building cross-platform mobile applications since the early days of smartphones. Going into 2027, AI is changing how teams think about cross-platform mobile, and a lot of companies are moving back to native. Looking back at how I've built apps over the years helps explain why I don't think the answer is always as simple as going all native.
+I've been building cross-platform mobile applications since the early days of smartphones. Going into 2027, AI is changing how teams think about cross-platform mobile, and a lot of companies are moving back to native. I want to look back at how I've built mobile apps over the years to help explain why I don't think the answer is always going all native.
 
 ## HTML5 and PhoneGap
 
