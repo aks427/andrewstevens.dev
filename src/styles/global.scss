@@ -28,4 +28,27 @@ pre.astro-code {
   overflow: auto;
 }
 
+pre.mermaid {
+  background: transparent;
+  margin: 1.4rem 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+
+  &:not([data-processed]) {
+    opacity: 0;
+  }
+
+  &[data-processed] {
+    opacity: 1;
+    transition: opacity 0.15s ease;
+  }
+
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 @import './timeline.scss';

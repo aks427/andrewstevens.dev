@@ -60,6 +60,36 @@ const pageTitle = title ?? site.title;
         </div>
       </div>
     </div>
+    <script>
+      const diagrams = document.querySelectorAll<HTMLElement>('pre.mermaid');
+      if (diagrams.length > 0) {
+        import('mermaid').then(({ default: mermaid }) => {
+          mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            flowchart: {
+              rankSpacing: 35,
+              nodeSpacing: 30,
+              padding: 12,
+            },
+            themeVariables: {
+              fontFamily: "'Cabin Condensed', sans-serif",
+              fontSize: '15px',
+              primaryColor: '#fdf6e3',
+              primaryTextColor: '#222222',
+              primaryBorderColor: '#b5aa8c',
+              lineColor: '#666666',
+              secondaryColor: '#f4efe0',
+              tertiaryColor: '#fbfaf3',
+              clusterBkg: '#fbfaf3',
+              clusterBorder: '#d8cfb8',
+              edgeLabelBackground: '#ffffff',
+            },
+          });
+          mermaid.run({ nodes: diagrams });
+        });
+      }
+    </script>
   </body>
 </html>
 

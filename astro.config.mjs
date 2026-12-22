@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import rehypeExternalLinks from 'rehype-external-links';
 import { remarkGatsbyCodeMeta } from './src/utils/remark-gatsby-code-meta.js';
+import { remarkMermaid } from './src/utils/remark-mermaid.js';
 
 /** Copy dir/index.html to dir.html so Gatsby-style links without a trailing slash resolve. */
 function htmlWithoutTrailingSlash() {
@@ -40,7 +41,7 @@ export default defineConfig({
     shikiConfig: {
       theme: 'solarized-light',
     },
-    remarkPlugins: [remarkGatsbyCodeMeta],
+    remarkPlugins: [remarkGatsbyCodeMeta, remarkMermaid],
     rehypePlugins: [[rehypeExternalLinks, { target: '_blank' }]],
   },
 });
