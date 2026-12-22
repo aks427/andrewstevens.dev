@@ -39,15 +39,17 @@ We then did another proof of concept using Kotlin Multiplatform along with Compo
 
 In the second half of 2026, a lot of companies started migrating away from cross-platform mobile frameworks to completely native apps. AI models got to the point where a lot of the friction that used to drive teams to cross-platform went away.
 
-Compose Multiplatform worked pretty well on iOS, but the UI never felt completely native. We also had concerns about accessibility and future-proofing, especially with things like side tabs on the iPhone Duo. With UIs being so much easier to build now, we decided it made more sense to build a completely native iOS UI in SwiftUI. Funny enough, that brought us back to an improved version of the architecture I liked with Xamarin over a decade earlier. With Xamarin we only shared the business logic and still had separate UI logic on each platform, whereas now we can share both the business logic and the UI logic while keeping the UI itself native.
+Compose Multiplatform worked pretty well for us on iOS, but the UI never felt completely native. We also had concerns about accessibility and future-proofing, especially with things like side tabs on the iPhone Duo. With UIs being so much easier to build now, we decided it made more sense to build a completely native iOS UI in SwiftUI.
+
+That brought us back to an improved version of the architecture I liked with Xamarin over a decade earlier. With Xamarin we only shared the business logic and still had separate UI logic on each platform, whereas now we can share both the business logic and the UI logic while keeping the UI itself native.
 
 ## Where to Draw the Line
 
-With AI making native development easier, it's fair to ask whether you should just build two separate apps. The main question I'd ask is which parts of the app are actually expensive to maintain and test twice.
+With AI making native development easier, should you just build two separate apps? The main question I'd ask is which parts of the app are actually expensive to maintain and test twice.
 
 Most mobile apps roughly break down into three layers: the UI rendering itself (SwiftUI and Jetpack Compose), the UI logic and state (ViewModels, screen states, and transitions), and the business logic underneath (calculations, offline storage, BLE and hardware protocols, or code shared with a server).
 
-It can be tempting to only share the bottom business logic layer and write native ViewModels separately on iOS and Android. In practice, that still leaves you duplicating a lot of stateful code, like screen state machines, validation, error handling, and all of the unit tests around them. It also makes the boundary between Kotlin and Swift wider, since Swift ends up talking directly to lower-level services instead of just consuming state.
+One option, which I did in the past with Xamarin, is to only share the bottom business logic layer and write native ViewModels separately on iOS and Android. That still leaves you duplicating a lot of stateful code, like screen state machines, validation, error handling, and all of the unit tests around them. It also makes the boundary between Kotlin and Swift wider, since Swift ends up talking directly to lower-level services instead of just consuming state.
 
 With how good AI tools have gotten, writing the UI rendering layer twice is a lot easier than it used to be, as long as you have good validation in place. This works best when the UI layer is just a function of state.
 
@@ -70,7 +72,7 @@ flowchart TD
 
 The lower layers with the business logic, state machines, and hardware protocols like BLE are still expensive to maintain and test twice. Even if AI can generate the code quickly on both platforms, you still have to worry about subtle bugs and the two apps slowly drifting apart over time.
 
-That isn't to say this approach is free. Maintaining two UI layers still means coordinating changes across both platforms, paying for macOS CI runners to build Xcode previews and tests, and dealing with the fact that Swift Export is still maturing and needs some thin wrapper code on iOS. For the right app, though, those trade-offs are much easier to live with than maintaining two separate copies of the core logic or fighting a shared UI engine.
+Maintaining two UI layers still means coordinating changes across both platforms and dealing with the fact that Swift Export is still maturing and needs some thin wrapper code on iOS. For the right app, though, those trade-offs are much easier to live with than maintaining two separate copies of the core logic or fighting a shared UI engine.
 
 ## Regulated Environments
 
@@ -82,18 +84,14 @@ If you have to implement, trace, and verify all of that logic twice across iOS a
 
 ## What Happens to Cross-Platform Frameworks?
 
-With so many companies migrating away from cross-platform frameworks to native apps, it's easy to wonder if cross-platform frameworks are going to stall out and stop innovating.
+With so many companies migrating away from cross-platform frameworks to native apps, it makes you question whether cross-platform frameworks are going to last.
 
-I actually think the opposite might happen. AI makes building cross-platform frameworks a lot easier too, so we'll probably see ones that are more performant than ever. You can already see that with something like [NitroUI](https://nitro-ui.com/), which runs React and TypeScript directly on the main thread alongside native views so scrolling, text input, and gestures update synchronously in the same frame, or [Lynx](https://lynxjs.org/), which pairs web technologies like JavaScript and CSS with native rendering and a multithreaded architecture.
+Ironically, AI makes building cross-platform frameworks a lot easier too, so we'll probably see ones that are more performant than ever. You can already see that with something like [NitroUI](https://nitro-ui.com/), which runs React and TypeScript directly on the main thread alongside native views so scrolling, text input, and gestures update synchronously in the same frame, or [Lynx](https://lynxjs.org/), which pairs web technologies like JavaScript and CSS with native rendering and a multithreaded architecture.
 
-Even so, I think frameworks that draw their own UI, like Compose Multiplatform and Flutter, will always be at a disadvantage. I'm not as bullish on them as I am on an improved React Native or frameworks like NitroUI and Lynx, since those actually render native UI and can keep up with the platforms more easily. They act as a UI abstraction instead of redrawing everything themselves and bypassing the platform.
+Big companies like Shopify that historically championed frameworks like React Native probably won't be the ones driving innovation on cross-platform going forward, but I wouldn't be surprised if cross-platform frameworks are around for a long time.
 
-Big companies like Shopify that historically championed frameworks like React Native probably won't be the ones driving adoption going forward, but cross-platform frameworks might still make the most sense for smaller teams, or for products that want to share a lot of code with a web app.
+## Should You Use a Cross-Platform Framework?
 
-## Finding the Right Balance
+Going into 2027, for me the answer is somewhere in the middle.
 
-Going into 2027, there isn't a single right answer. It really comes down to a risk and reward balance for the specific app you're building.
-
-What I'm most excited about right now is keeping the UI native while sharing the business and UI logic with KMP. I had a lot of success sharing a core with native UIs originally in Xamarin, and I've missed that over the years. Modern Kotlin Multiplatform with Swift Export gives us that back in an even better way now that we can share the UI logic too.
-
-After more than fifteen years of building mobile apps with almost every cross-platform tool that's come out, I don't think cross-platform is going away. We're just getting better at figuring out which parts are actually worth sharing.
+After years of building mobile apps with almost every cross-platform tool that's come out, what I'm most excited about right now is keeping the UI native while sharing the business and UI logic with KMP. I had a lot of success sharing a core with native UIs originally in Xamarin, and I've missed that over the years. Modern Kotlin Multiplatform with Swift Export gives us that back in an even better way now that we can share the UI logic too.
